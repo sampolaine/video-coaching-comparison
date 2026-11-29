@@ -5,9 +5,9 @@
 <!-- No viewport-fit=cover: iOS keeps the status bar its own opaque strip and draws nothing of ours under it, so its
      iOS 26 blur ("scroll edge effect") has nothing to blur. The env() paddings stay, as 0 where there is no inset. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fd55CHpsomiufzVVMj/F6E5UDTaN+81EIZUZjWjPbQY='; style-src 'sha256-mcWdM30J1lrWx6K6oJoJnswZDLM6q0veFK3iG3ZYz5g='; img-src 'self'; media-src blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n0Z+l4N8J4e52b/7o8vXyOiNox898W0oTfvfuFD7mTc='; style-src 'sha256-brxNHleLv/PKGzX6x5+XBfweJxyfQvfTqMrsOckuumk='; img-src 'self'; media-src blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="vcc-build" content="374df66f6617 2026-11-27">
+<meta name="vcc-build" content="a108d2fee0ce 2026-11-29">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F3EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1915" media="(prefers-color-scheme: dark)">
@@ -673,6 +673,16 @@ body.syncing .box .over .change { display: none; }
 .chip.amount { display: inline-flex; align-items: center; gap: 3px; }
 .chip.amount svg { width: 14px; height: 14px; flex: none; }
 .chip.amount[hidden] { display: none; }
+.prep {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; margin: 0; max-width: calc(100% - 24px);
+  background: var(--chip); color: var(--ink); border-radius: 6px; padding: 6px 12px; font-size: 14px; font-weight: 600;
+  text-align: center; pointer-events: none; unicode-bidi: plaintext;
+}
+.prep[hidden] { display: none; }
+.ajatbtn { height: 32px; flex: none; border: 1px solid var(--hair); border-radius: 8px; background: var(--surface); color: var(--ink);
+  font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; padding: 0 8px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ajatout { white-space: pre-wrap; word-break: break-word; font: 12px/1.45 ui-monospace, Menlo, monospace; background: var(--sunken);
+  border-radius: 6px; padding: 8px; margin: 8px 0; max-height: 50vh; overflow: auto; user-select: text; -webkit-user-select: text; direction: ltr; }
 </style>
 </head>
 <body>
@@ -839,6 +849,7 @@ const STRINGS = {
     soundOn: "Ääni päälle",
     soundOff: "Ääni pois",
     waiting: "Odottaa",
+    preparing: "Valmistellaan videota…",
     waitsFor: "Odottaa {s} s",
     cantPlay: "Tämä selain ei pysty näyttämään tätä videota.",
     keys: "Näppäimet",
@@ -989,6 +1000,7 @@ const STRINGS = {
     soundOn: "Ljud på",
     soundOff: "Ljud av",
     waiting: "Laddar",
+    preparing: "Förbereder videon…",
     waitsFor: "Väntar {s} s",
     cantPlay: "Webbläsaren kan inte spela den här videon.",
     keys: "Tangenter",
@@ -1139,6 +1151,7 @@ const STRINGS = {
     soundOn: "Sound on",
     soundOff: "Sound off",
     waiting: "Loading",
+    preparing: "Preparing the video…",
     waitsFor: "Waiting {s} s",
     cantPlay: "This browser can't play this video.",
     keys: "Keys",
@@ -1289,6 +1302,7 @@ const STRINGS = {
     soundOn: "Включить звук",
     soundOff: "Выключить звук",
     waiting: "Загрузка",
+    preparing: "Подготовка видео…",
     waitsFor: "Ждёт {s} с",
     cantPlay: "Браузер не может воспроизвести это видео.",
     keys: "Клавиши",
@@ -1439,6 +1453,7 @@ const STRINGS = {
     soundOn: "Heli sisse",
     soundOff: "Heli välja",
     waiting: "Laadimine",
+    preparing: "Video ettevalmistamine…",
     waitsFor: "Ootab {s} s",
     cantPlay: "Brauser ei suuda seda videot esitada.",
     keys: "Klahvid",
@@ -1589,6 +1604,7 @@ const STRINGS = {
     soundOn: "Activer le son",
     soundOff: "Couper le son",
     waiting: "Chargement",
+    preparing: "Préparation de la vidéo…",
     waitsFor: "Attend {s} s",
     cantPlay: "Ce navigateur ne peut pas lire cette vidéo.",
     keys: "Raccourcis",
@@ -1739,6 +1755,7 @@ const STRINGS = {
     soundOn: "تشغيل الصوت",
     soundOff: "كتم الصوت",
     waiting: "جارٍ التحميل",
+    preparing: "جارٍ تجهيز الفيديو…",
     waitsFor: "ينتظر {s} ث",
     cantPlay: "لا يستطيع هذا المتصفح تشغيل هذا الفيديو.",
     keys: "المفاتيح",
@@ -2390,6 +2407,9 @@ const Coach = (() => {
   let picked = undefined;
   let problems = [null, null];
   const player = new PairPlayer();
+  const AJAT_KEY = 'vcc-ajat', AJAT_RUNS = 'vcc-ajat-runs', AJAT_CHOICE = 'vcc-ajat-valinta';
+  const AJAT_CHOICES = ['video', 'ei', 'monta'];
+  const ajat = makeAjat();
   const SLOT_HTML =
     '<div class="box">' +
     '<div class="stage"><video playsinline muted preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video></div>' +
@@ -2398,6 +2418,7 @@ const Coach = (() => {
     '<button type="button" class="btn ghost same" data-t="same" hidden></button>' +
     '<p class="muted privacy" data-t="privacy"></p>' +
     '<div class="hint" hidden><button type="button" class="link install"></button><button type="button" class="link notnow" data-t="notNow"></button></div></div>' +
+    '<p class="prep" role="status" aria-live="polite" hidden></p>' +
     '<div class="refusedbox" role="alert" hidden><p class="refusedmsg"></p><button type="button" class="btn ghost retry"></button></div>' +
     '<div class="over top"><div class="labels"><div class="row"><p class="chip name"></p><p class="chip amount" hidden></p></div>' +
     '<p class="chip time"></p></div><span class="grow"></span>' +
@@ -2439,7 +2460,7 @@ const Coach = (() => {
     const side = {
       i: i, el: el, box: $('.box', el), stage: $('.stage', el), video: $('video', el), file: null, url: null, ready: false, refused: null,
       fineFrom: 0, fineHeld: false,
-      start: 0, view: WHOLE, pic: null, problem: null, loadTimer: 0, sameAsHalf: false,
+      start: 0, view: WHOLE, pic: null, problem: null, loadTimer: 0, sameAsHalf: false, picking: false, pickTimer: 0,
       q: (s) => $(s, el),
     };
     side.video.muted = true;
@@ -2449,17 +2470,22 @@ const Coach = (() => {
     wireSide(side);
     return side;
   }
+  const PICK_GRACE = 1500;
   function wireSide(s) {
     const v = s.video, input = s.q('.file'), range = s.q('.ctl input[type=range]');
-    s.q('.pick').addEventListener('click', () => input.click());
-    s.q('.change').addEventListener('click', () => input.click());
-    s.q('.same').addEventListener('click', () => { if (sides[0].file) { openFile(s, sides[0].file, true); keep(); } });
+    s.q('.pick').addEventListener('click', () => startPick(s, input));
+    s.q('.change').addEventListener('click', () => startPick(s, input));
+    s.q('.same').addEventListener('click', () => { if (sides[0].file) openFile(s, sides[0].file, true); });
     input.addEventListener('change', () => {
       const f = input.files && input.files[0];
       input.value = '';
-      if (f) { openFile(s, f, false); keep(); }
+      if (ajat) ajat.mark(s.i, 'change', f ? { name: f.name, type: f.type, mb: f.size / 1e6 } : { none: true });
+      endPick(s);
+      if (f) openFile(s, f, false);
     });
+    input.addEventListener('cancel', () => { if (ajat) ajat.mark(s.i, 'cancel'); endPick(s); });
     v.addEventListener('loadedmetadata', () => {
+      if (ajat) ajat.mark(s.i, 'metadata', { w: v.videoWidth, h: v.videoHeight, s: v.duration });
       clearTimeout(s.loadTimer);
       s.pic = v.videoWidth && v.videoHeight ? { width: v.videoWidth, height: v.videoHeight } : null;
       range.max = String(v.duration || 0);
@@ -2479,6 +2505,7 @@ const Coach = (() => {
           placeVideo(s);
         }
         s.ready = true;
+        if (ajat) ajat.mark(s.i, 'ready');
         problems[s.i] = null;
         newLine(back ? back.place : null);
         renderAll();
@@ -2535,6 +2562,38 @@ const Coach = (() => {
     new ResizeObserver(() => placeVideo(s)).observe(s.stage);
     new ResizeObserver(() => fitBars(s)).observe(s.box);
   }
+  function startPick(s, input) {
+    endPick(s);
+    if (ajat) ajat.start(s.i);
+    s.picking = true;
+    let away = false;
+    const gone = () => { away = true; };
+    const returned = () => {
+      if (!away || document.visibilityState === 'hidden') return;
+      away = false;
+      if (ajat) ajat.mark(s.i, 'back');
+      clearTimeout(s.pickTimer);
+      s.pickTimer = setTimeout(() => { if (s.picking) endPick(s); }, PICK_GRACE);
+    };
+    window.addEventListener('blur', gone);
+    window.addEventListener('focus', returned);
+    document.addEventListener('visibilitychange', visible);
+    function visible() { if (document.visibilityState === 'hidden') gone(); else returned(); }
+    s.pickOff = () => {
+      window.removeEventListener('blur', gone);
+      window.removeEventListener('focus', returned);
+      document.removeEventListener('visibilitychange', visible);
+    };
+    renderSide(s);
+    input.click();
+  }
+  function endPick(s) {
+    clearTimeout(s.pickTimer);
+    if (s.pickOff) { s.pickOff(); s.pickOff = null; }
+    if (!s.picking) return;
+    s.picking = false;
+    renderSide(s);
+  }
   function openFile(s, file, sameHalf, back) {
     if (s.url && !sides.some((x) => x !== s && x.url === s.url)) URL.revokeObjectURL(s.url);
     pauseAll();
@@ -2552,11 +2611,12 @@ const Coach = (() => {
     s.url = URL.createObjectURL(file);
     s.video.src = s.url;
     s.video.load();
+    if (ajat) ajat.loading(s);
     clearTimeout(s.loadTimer);
     s.loadTimer = setTimeout(() => { if (!s.ready) fail(s); }, 10000);
     renderAll();
   }
-  function fail(s) { clearSide(s, 'cantPlay'); keep(); }
+  function fail(s) { if (ajat) ajat.mark(s.i, 'failed'); clearSide(s, 'cantPlay'); keep(); }
   function clearSide(s, problem) {
     clearTimeout(s.loadTimer);
     s.ready = false; s.learning = false; s.restore = null;
@@ -3045,6 +3105,154 @@ const Coach = (() => {
   $('#jointSteps').querySelectorAll('button').forEach((b) => holdRepeat(b, () => jointStep(b.dataset.step)));
   tlRange.addEventListener('input', () => { if (player.playing) player.pause(); player.seek(Number(tlRange.value)); });
   document.querySelector('#pointsCol .keyslink').addEventListener('click', () => openKeys());
+  function ajatForget() {
+    for (const k of [AJAT_KEY, AJAT_RUNS, AJAT_CHOICE]) { try { localStorage.removeItem(k); } catch (e) {  } }
+  }
+  function makeAjat() {
+    let q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+    if (q && q.get('ajat') === 'pois') { ajatForget(); return null; }
+    if (q && q.has('ajat')) save(AJAT_KEY, 'on');
+    if (load(AJAT_KEY) !== 'on') return null;
+    const asked = q && q.get('valinta');
+    if (AJAT_CHOICES.includes(asked)) save(AJAT_CHOICE, asked);
+    const NAMES = {
+      tap: 'napautus', back: 'takaisin sivulle', cancel: 'peruttu', change: 'tiedosto saapui', src: 'src asetettu',
+      metadata: 'tiedot (metadata)', firstFrame: 'ensimmäinen kuva', ready: 'valmis', saveStart: 'tallennus alkaa',
+      saved: 'tallennettu', saveFailed: 'tallennus epäonnistui', failed: 'ei toistu',
+    };
+    const cur = [null, null];
+    let runs = [];
+    try { runs = JSON.parse(load(AJAT_RUNS) || '[]'); } catch (e) { runs = []; }
+    if (!Array.isArray(runs)) runs = [];
+    let btn = null, sheet = null, out = null;
+    const choice = () => { const c = load(AJAT_CHOICE); return AJAT_CHOICES.includes(c) ? c : 'video'; };
+    const now = () => performance.now();
+    function begin(i, kind) {
+      const run = { at: new Date().toISOString(), side: i + 1, kind: kind, choice: choice(), home: standalone(), t0: now(), marks: [] };
+      cur[i] = run;
+      runs.push(run);
+      while (runs.length > 5) runs.shift();
+      return run;
+    }
+    function mark(i, k, extra) {
+      let run = cur[i];
+      if (!run || (k === 'change' && run.marks.some((m) => m.k === 'change'))) run = begin(i, 'valinta ilman napautusta');
+      run.marks.push(Object.assign({ k: k, ms: Math.round(now() - run.t0) }, extra || {}));
+      save(AJAT_RUNS, JSON.stringify(runs.map((r) => { const c = Object.assign({}, r); delete c.t0; return c; })));
+      render();
+    }
+    const sec = (ms) => (ms / 1000).toFixed(2).replace('.', decimal());
+    function line(m) {
+      let x = (NAMES[m.k] || m.k) + '  ' + sec(m.ms) + ' s';
+      if (m.name !== undefined) x += '  ' + m.name + '  ' + (m.type || '?') + '  ' + m.mb.toFixed(1).replace('.', decimal()) + ' MB';
+      if (m.none) x += '  (ei tiedostoa)';
+      if (m.w !== undefined) x += '  ' + m.w + '×' + m.h + ', ' + (isFinite(m.s) ? sec(m.s * 1000) + ' s' : '?');
+      if (m.store) x += '  (' + m.store + ')';
+      return x;
+    }
+    function text() {
+      if (!runs.length) return 'Ei mittauksia vielä. Valitse video.';
+      return runs.slice().reverse().map((r) => {
+        const d = new Date(r.at);
+        const head = d.toLocaleString('fi-FI') + ' · video ' + r.side + ' · ' + r.kind + ' · valinta: ' + r.choice + ' · kotinäyttö: ' + (r.home ? 'kyllä' : 'ei');
+        return head + '\n' + r.marks.map((m) => '  ' + line(m)).join('\n');
+      }).join('\n\n') + '\n\n' + (navigator.userAgent || '');
+    }
+    function total() {
+      const r = runs[runs.length - 1];
+      const ready = r && r.marks.find((m) => m.k === 'ready');
+      return ready ? sec(ready.ms) + ' s' : r ? '…' : '';
+    }
+    function render() {
+      if (!btn) return;
+      btn.textContent = '⏱ ' + total();
+      if (sheet && sheet.open) out.textContent = text();
+    }
+    function apply(input) {
+      const c = choice();
+      if (c === 'ei') input.removeAttribute('accept'); else input.setAttribute('accept', 'video/*');
+      if (c === 'monta') input.setAttribute('multiple', ''); else input.removeAttribute('multiple');
+    }
+    function copy() {
+      const s = text();
+      const done = (ok) => say(ok ? 'Kopioitu.' : 'Kopiointi ei onnistunut: ota kuvakaappaus.');
+      const old = () => {
+        const r = document.createRange(); r.selectNodeContents(out);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        done(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(() => done(true), old); else old();
+    }
+    return {
+      start(i) {
+        begin(i, 'napautus');
+        mark(i, 'tap');
+        const input = sides[i].q('.file');
+        apply(input);
+      },
+      mark: mark,
+      loading(s) {
+        if (!cur[s.i] || cur[s.i].marks.some((m) => m.k === 'src')) begin(s.i, s.restore ? 'palautus' : 'avaus ilman valintaa');
+        mark(s.i, 'src');
+        const v = s.video, url = s.url;
+        if (typeof v.requestVideoFrameCallback === 'function') v.requestVideoFrameCallback(() => { if (s.url === url) mark(s.i, 'firstFrame'); });
+        else v.addEventListener('loadeddata', () => { if (s.url === url) mark(s.i, 'firstFrame', { store: 'loadeddata' }); }, { once: true });
+      },
+      mount() {
+        btn = el('button', 'ajatbtn');
+        btn.type = 'button';
+        btn.id = 'ajatBtn';
+        btn.setAttribute('aria-haspopup', 'dialog');
+        btn.setAttribute('aria-label', 'Ajat');
+        $('header').insertBefore(btn, $('#menuBtn'));
+        sheet = el('dialog');
+        sheet.id = 'ajatSheet';
+        const head = el('div', 'sheethead');
+        head.appendChild(el('h2', '', 'Ajat'));
+        const close = el('button', 'btn ghost', t('close')); close.type = 'button';
+        close.addEventListener('click', () => sheet.close());
+        head.appendChild(close);
+        sheet.appendChild(head);
+        const pickRow = el('label', 'lang');
+        pickRow.appendChild(el('span', '', 'Valinta'));
+        const sel = el('select');
+        [['video', 'accept="video/*" (nyt)'], ['ei', 'ei accept-määritettä'], ['monta', 'multiple']].forEach(([v, l]) => { const o = el('option', '', l); o.value = v; sel.appendChild(o); });
+        sel.value = choice();
+        sel.addEventListener('change', () => save(AJAT_CHOICE, sel.value));
+        pickRow.appendChild(sel);
+        sheet.appendChild(pickRow);
+        out = el('pre', 'ajatout');
+        sheet.appendChild(out);
+        const row = el('div', 'menupair');
+        const cp = el('button', 'btn primary', 'Kopioi'); cp.type = 'button'; cp.addEventListener('click', copy);
+        const clr = el('button', 'btn ghost', 'Tyhjennä'); clr.type = 'button';
+        clr.addEventListener('click', () => { runs = []; cur[0] = cur[1] = null; try { localStorage.removeItem(AJAT_RUNS); } catch (e) {  } render(); out.textContent = text(); });
+        row.appendChild(cp); row.appendChild(clr);
+        sheet.appendChild(row);
+        const off = el('button', 'btn ghost', 'Ajat pois'); off.type = 'button';
+        off.addEventListener('click', () => { ajatForget(); location.replace(location.pathname); });
+        sheet.appendChild(off);
+        sheet.appendChild(el('p', 'muted', 'Vain tässä laitteessa. Mitään ei lähetetä.'));
+        document.body.appendChild(sheet);
+        btn.addEventListener('click', () => { out.textContent = text(); if (typeof sheet.showModal === 'function' && !sheet.open) sheet.showModal(); });
+        render();
+      },
+    };
+  }
+  {
+    let taps = [];
+    $('#buildLine').addEventListener('click', () => {
+      const n = Date.now();
+      taps = taps.filter((x) => n - x < 3000).concat(n);
+      if (taps.length < 5) return;
+      taps = [];
+      const on = load(AJAT_KEY) === 'on';
+      if (on) { ajatForget(); } else save(AJAT_KEY, 'on');
+      location.replace(location.pathname + (on ? '' : '?ajat'));
+    });
+  }
   const PAIR_KEY = 'vcc-pair';
   const FILE_NAMES = ['vcc-video-0', 'vcc-video-1'];
   const stored = {};
@@ -3078,8 +3286,10 @@ const Coach = (() => {
       const out = await handle.createWritable();
       try { await out.write(file); await out.close(); } catch (e) { await out.abort().catch(() => {}); await dir.removeEntry(name).catch(() => {}); throw e; }
       await idb('readwrite', (st) => st.delete(name)).catch(() => {});
+      return 'opfs';
     } catch (e) {
       await idb('readwrite', (st) => st.put(file, name));
+      return 'idb';
     }
   }
   async function getFile(name) {
@@ -3109,10 +3319,12 @@ const Coach = (() => {
         if (!name || stored[name] === files[i]) continue;
         try {
           delete stored[name];
-          await putFile(name, files[i]);
+          if (ajat) ajat.mark(i, 'saveStart');
+          const into = await putFile(name, files[i]);
+          if (ajat) ajat.mark(i, 'saved', { store: into });
           stored[name] = files[i];
           if (!asked && navigator.storage && navigator.storage.persist) { asked = true; navigator.storage.persist().catch(() => {}); }
-        } catch (e) { ok = false; }
+        } catch (e) { ok = false; if (ajat) ajat.mark(i, 'saveFailed'); }
       }
       for (const name of FILE_NAMES) {
         if (!names.includes(name)) { delete stored[name]; await dropFile(name); }
@@ -3174,7 +3386,7 @@ const Coach = (() => {
     sides.forEach((s) => clearSide(s, null));
     points = [];
     hideToast();
-    try { localStorage.removeItem(PAIR_KEY); localStorage.removeItem(POINTS_KEY); } catch (e) {  }
+    try { localStorage.removeItem(PAIR_KEY); localStorage.removeItem(POINTS_KEY); localStorage.removeItem(AJAT_RUNS); } catch (e) {  }
     keeping = keeping.then(() => Promise.all(FILE_NAMES.map((n) => { delete stored[n]; return dropFile(n); })));
     return keeping;
   }
@@ -3691,11 +3903,16 @@ const Coach = (() => {
     const name = t('video', { n: s.i + 1 });
     const has = s.ready || !!s.url;
     s.el.setAttribute('aria-label', name);
-    s.q('.empty').hidden = has;
+    s.q('.empty').hidden = has || s.picking;
+    const prep = s.q('.prep');
+    const preparing = s.picking || (!s.problem && !s.refused && !!s.url && !s.ready);
+    prep.hidden = !preparing;
+    const prepText = preparing ? t('preparing') : '';
+    if (prep.textContent !== prepText) prep.textContent = prepText;
     s.q('.over.top').hidden = !has;
     s.q('.over.bottom').hidden = !s.ready;
     const refusedBox = s.q('.refusedbox');
-    refusedBox.hidden = !s.refused;
+    refusedBox.hidden = !s.refused || s.picking;
     s.q('.refusedmsg').textContent = s.refused === 'notStarted' ? t('notStarted') : s.refused ? t('cantPlayThis') : '';
     s.q('.retry').textContent = t('retry');
     const err = s.q('.err');
@@ -4037,6 +4254,7 @@ const Coach = (() => {
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) checkVersion(); });
+  if (ajat) ajat.mount();
   renderAll();
   restorePair();
   if (load(TOUR_KEY) !== 'seen') openTour();
