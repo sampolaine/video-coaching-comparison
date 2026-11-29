@@ -5,9 +5,9 @@
 <!-- No viewport-fit=cover: iOS keeps the status bar its own opaque strip and draws nothing of ours under it, so its
      iOS 26 blur ("scroll edge effect") has nothing to blur. The env() paddings stay, as 0 where there is no inset. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n0Z+l4N8J4e52b/7o8vXyOiNox898W0oTfvfuFD7mTc='; style-src 'sha256-brxNHleLv/PKGzX6x5+XBfweJxyfQvfTqMrsOckuumk='; img-src 'self'; media-src blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jc7SvyQa8/DI+P5erkKPqwfgzyoYbOqa+plJtoiTJ8Q='; style-src 'sha256-V+EKFna/7MlCC6huNtauKb6QCa/x5oLMG7BqpeGVsSk='; img-src 'self'; media-src blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="vcc-build" content="a108d2fee0ce 2026-11-29">
+<meta name="vcc-build" content="e4a26568be2e 2026-11-29">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F3EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1915" media="(prefers-color-scheme: dark)">
@@ -674,11 +674,22 @@ body.syncing .box .over .change { display: none; }
 .chip.amount svg { width: 14px; height: 14px; flex: none; }
 .chip.amount[hidden] { display: none; }
 .prep {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; margin: 0; max-width: calc(100% - 24px);
+  position: absolute; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); z-index: 2; margin: 0 auto;
+  width: fit-content; max-width: 36em; max-height: calc(100% - 16px); overflow: hidden;
   background: var(--chip); color: var(--ink); border-radius: 6px; padding: 6px 12px; font-size: 14px; font-weight: 600;
   text-align: center; pointer-events: none; unicode-bidi: plaintext;
 }
 .prep[hidden] { display: none; }
+.picktip { margin: 0; font-size: 12px; line-height: 1.35; max-width: 40ch; unicode-bidi: plaintext; }
+.prep .picktip { display: block; margin-top: 4px; font-weight: 500; }
+.picktip[hidden], .prep .picktip[hidden] { display: none; }
+@container (max-height: 189px) { .empty .picktip { display: none; } }
+@container (max-height: 279px) {
+  .empty:has(.picktip:not([hidden])) .privacy { display: none; }
+  .empty:has(.hint:not([hidden])) .picktip { display: none; }
+}
+@container (max-height: 139px) { .prep .picktip { display: none; } }
+@container (max-width: 219px) { .picktip, .prep .picktip { display: none; } }
 .ajatbtn { height: 32px; flex: none; border: 1px solid var(--hair); border-radius: 8px; background: var(--surface); color: var(--ink);
   font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; padding: 0 8px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .ajatout { white-space: pre-wrap; word-break: break-word; font: 12px/1.45 ui-monospace, Menlo, monospace; background: var(--sunken);
@@ -850,6 +861,7 @@ const STRINGS = {
     soundOff: "Ääni pois",
     waiting: "Odottaa",
     preparing: "Valmistellaan videota…",
+    iosPickTip: "Pitkä video? iPhone muuntaa Kuvat-videot ensin, mikä voi kestää minuutteja. Nopeampi: Kuvat → Jaa → Tallenna Tiedostoihin, ja valitse video täältä kohdasta Selaa.",
     waitsFor: "Odottaa {s} s",
     cantPlay: "Tämä selain ei pysty näyttämään tätä videota.",
     keys: "Näppäimet",
@@ -1001,6 +1013,7 @@ const STRINGS = {
     soundOff: "Ljud av",
     waiting: "Laddar",
     preparing: "Förbereder videon…",
+    iosPickTip: "Lång video? iPhone konverterar videor från Bilder först, vilket kan ta minuter. Snabbare: Bilder → Dela → Spara i Filer, och välj videon här under Bläddra.",
     waitsFor: "Väntar {s} s",
     cantPlay: "Webbläsaren kan inte spela den här videon.",
     keys: "Tangenter",
@@ -1152,6 +1165,7 @@ const STRINGS = {
     soundOff: "Sound off",
     waiting: "Loading",
     preparing: "Preparing the video…",
+    iosPickTip: "Long video? iPhone converts videos from Photos first, which can take minutes. Faster: Photos → Share → Save to Files, then pick it here with Choose File.",
     waitsFor: "Waiting {s} s",
     cantPlay: "This browser can't play this video.",
     keys: "Keys",
@@ -1303,6 +1317,7 @@ const STRINGS = {
     soundOff: "Выключить звук",
     waiting: "Загрузка",
     preparing: "Подготовка видео…",
+    iosPickTip: "Длинное видео? iPhone сначала конвертирует видео из «Фото», это может занять минуты. Быстрее: Фото → Поделиться → Сохранить в «Файлы», затем выберите его здесь в разделе «Обзор».",
     waitsFor: "Ждёт {s} с",
     cantPlay: "Браузер не может воспроизвести это видео.",
     keys: "Клавиши",
@@ -1454,6 +1469,7 @@ const STRINGS = {
     soundOff: "Heli välja",
     waiting: "Laadimine",
     preparing: "Video ettevalmistamine…",
+    iosPickTip: "Pikk video? iPhone teisendab Fotode videod esmalt, mis võib võtta minuteid. Kiirem: Fotod → Jaga → Salvesta rakendusse Failid ja vali video siit jaotisest Sirvi.",
     waitsFor: "Ootab {s} s",
     cantPlay: "Brauser ei suuda seda videot esitada.",
     keys: "Klahvid",
@@ -1605,6 +1621,7 @@ const STRINGS = {
     soundOff: "Couper le son",
     waiting: "Chargement",
     preparing: "Préparation de la vidéo…",
+    iosPickTip: "Vidéo longue ? L’iPhone convertit d’abord les vidéos de Photos, ce qui peut prendre plusieurs minutes. Plus rapide : Photos → Partager → Enregistrer dans Fichiers, puis choisissez-la ici via Parcourir.",
     waitsFor: "Attend {s} s",
     cantPlay: "Ce navigateur ne peut pas lire cette vidéo.",
     keys: "Raccourcis",
@@ -1756,6 +1773,7 @@ const STRINGS = {
     soundOff: "كتم الصوت",
     waiting: "جارٍ التحميل",
     preparing: "جارٍ تجهيز الفيديو…",
+    iosPickTip: "فيديو طويل؟ يحوّل iPhone فيديوهات «الصور» أولًا، وقد يستغرق ذلك دقائق. أسرع: الصور ← مشاركة ← حفظ في الملفات، ثم اختر الفيديو هنا من «تصفح».",
     waitsFor: "ينتظر {s} ث",
     cantPlay: "لا يستطيع هذا المتصفح تشغيل هذا الفيديو.",
     keys: "المفاتيح",
@@ -2416,9 +2434,10 @@ const Coach = (() => {
     '<div class="empty"><p class="err" role="alert" hidden></p>' +
     '<button type="button" class="btn ghost pick" data-t="pick"></button>' +
     '<button type="button" class="btn ghost same" data-t="same" hidden></button>' +
+    '<p class="muted picktip" hidden></p>' +
     '<p class="muted privacy" data-t="privacy"></p>' +
     '<div class="hint" hidden><button type="button" class="link install"></button><button type="button" class="link notnow" data-t="notNow"></button></div></div>' +
-    '<p class="prep" role="status" aria-live="polite" hidden></p>' +
+    '<div class="prep" role="status" aria-live="polite" hidden><span class="preptext"></span><span class="picktip" hidden></span></div>' +
     '<div class="refusedbox" role="alert" hidden><p class="refusedmsg"></p><button type="button" class="btn ghost retry"></button></div>' +
     '<div class="over top"><div class="labels"><div class="row"><p class="chip name"></p><p class="chip amount" hidden></p></div>' +
     '<p class="chip time"></p></div><span class="grow"></span>' +
@@ -2481,7 +2500,7 @@ const Coach = (() => {
       input.value = '';
       if (ajat) ajat.mark(s.i, 'change', f ? { name: f.name, type: f.type, mb: f.size / 1e6 } : { none: true });
       endPick(s);
-      if (f) openFile(s, f, false);
+      if (f) openFile(s, f, false, null, true);
     });
     input.addEventListener('cancel', () => { if (ajat) ajat.mark(s.i, 'cancel'); endPick(s); });
     v.addEventListener('loadedmetadata', () => {
@@ -2594,7 +2613,8 @@ const Coach = (() => {
     s.picking = false;
     renderSide(s);
   }
-  function openFile(s, file, sameHalf, back) {
+  function openFile(s, file, sameHalf, back, picked) {
+    s.picked = !!picked;
     if (s.url && !sides.some((x) => x !== s && x.url === s.url)) URL.revokeObjectURL(s.url);
     pauseAll();
     s.file = file; s.problem = null; s.ready = false; s.start = 0; s.view = WHOLE; s.pic = null; s.sameAsHalf = sameHalf;
@@ -3254,7 +3274,7 @@ const Coach = (() => {
     });
   }
   const PAIR_KEY = 'vcc-pair';
-  const FILE_NAMES = ['vcc-video-0', 'vcc-video-1'];
+  const FILE_NAME = /^vcc-video-[a-z0-9-]+$/;
   const stored = {};
   let keeping = Promise.resolve();
   let asked = false;
@@ -3305,51 +3325,78 @@ const Coach = (() => {
     try { await (await folder()).removeEntry(name); } catch (e) {  }
     await idb('readwrite', (st) => st.delete(name)).catch(() => {});
   }
-  function wanted() {
-    const a = sides[0].file, b = sides[1].file;
-    return [a ? FILE_NAMES[0] : null, b ? (b === a ? FILE_NAMES[0] : FILE_NAMES[1]) : null];
+  function nameOf(file) {
+    if (!file) return null;
+    for (const name in stored) if (stored[name] === file) return name;
+    return null;
+  }
+  function freshName() {
+    return 'vcc-video-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+  async function checkCopy(name, file) {
+    const back = await getFile(name);
+    if (!back || back.size !== file.size) throw new Error('copy size');
+    const end = Math.max(0, back.size - 16);
+    await back.slice(0, 16).arrayBuffer();
+    await back.slice(end).arrayBuffer();
+  }
+  async function storedNames() {
+    const names = new Set();
+    try { for await (const name of (await folder()).keys()) if (FILE_NAME.test(name)) names.add(name); } catch (e) {  }
+    const keys = await idb('readonly', (st) => st.getAllKeys()).catch(() => []);
+    (keys || []).forEach((k) => { if (typeof k === 'string' && FILE_NAME.test(k)) names.add(k); });
+    return names;
   }
   function keep() {
     keeping = keeping.then(async () => {
-      const names = wanted();
-      const files = [sides[0].file, sides[1].file];
       let ok = true;
       for (let i = 0; i < 2; i++) {
-        const name = names[i];
-        if (!name || stored[name] === files[i]) continue;
+        const file = sides[i].file;
+        if (!file || nameOf(file)) continue;
+        const name = freshName();
         try {
-          delete stored[name];
           if (ajat) ajat.mark(i, 'saveStart');
-          const into = await putFile(name, files[i]);
+          const into = await putFile(name, file);
+          await checkCopy(name, file);
           if (ajat) ajat.mark(i, 'saved', { store: into });
-          stored[name] = files[i];
+          stored[name] = file;
           if (!asked && navigator.storage && navigator.storage.persist) { asked = true; navigator.storage.persist().catch(() => {}); }
-        } catch (e) { ok = false; if (ajat) ajat.mark(i, 'saveFailed'); }
-      }
-      for (const name of FILE_NAMES) {
-        if (!names.includes(name)) { delete stored[name]; await dropFile(name); }
+        } catch (e) {
+          ok = false;
+          if (ajat) ajat.mark(i, 'saveFailed');
+          await dropFile(name);
+        }
       }
       if (!ok && !failedSay) { failedSay = true; say(t('notSaved')); }
       if (ok) failedSay = false;
       writePlace();
-    });
+      const used = new Set(sides.map((s) => nameOf(s.file)).filter(Boolean));
+      for (const name of Object.keys(stored)) if (!used.has(name)) delete stored[name];
+      for (const name of await storedNames()) if (!used.has(name)) await dropFile(name);
+    }).catch(() => {  });
     return keeping;
   }
   let placeTimer = 0;
   function keepPlace() { clearTimeout(placeTimer); placeTimer = setTimeout(writePlace, 400); }
   function writePlace() {
-    const names = wanted();
-    const pair = sides.map((s, i) => (names[i] && stored[names[i]] === s.file && (s.ready || s.restore) ? {
-      name: names[i],
-      t: s.ready ? s.video.currentTime : s.restore.t,
-      view: s.ready ? s.view : s.restore.view,
-    } : null));
+    const pair = sides.map((s) => {
+      const name = nameOf(s.file);
+      return name && (s.ready || s.restore) ? {
+        name: name,
+        t: s.ready ? s.video.currentTime : s.restore.t,
+        view: s.ready ? s.view : s.restore.view,
+      } : null;
+    });
     if (pair.some(Boolean)) save(PAIR_KEY, JSON.stringify({ sides: pair, place: both() && !syncing ? placeOf(player.line, player.time) : null })); else { try { localStorage.removeItem(PAIR_KEY); } catch (e) {  } }
   }
   function keepPoints() {
     if (points.length) save(POINTS_KEY, JSON.stringify(points)); else { try { localStorage.removeItem(POINTS_KEY); } catch (e) {  } }
   }
-  async function restorePair() {
+  function restorePair() {
+    keeping = keeping.then(restoreNow).catch(() => {  });
+    return keeping;
+  }
+  async function restoreNow() {
     let pair = null;
     try { pair = JSON.parse(load(PAIR_KEY) || 'null'); } catch (e) { pair = null; }
     const place = pair && pair.place && (pair.place.side === 0 || pair.place.side === 1) && typeof pair.place.time === 'number' ? pair.place : null;
@@ -3359,7 +3406,7 @@ const Coach = (() => {
     try { kept = JSON.parse(load(POINTS_KEY) || '[]'); } catch (e) { kept = []; }
     const got = {};
     for (const side of pair) {
-      if (!side || !FILE_NAMES.includes(side.name) || got[side.name] !== undefined) continue;
+      if (!side || typeof side.name !== 'string' || !FILE_NAME.test(side.name) || got[side.name] !== undefined) continue;
       got[side.name] = await getFile(side.name);
     }
     pair.forEach((side, i) => {
@@ -3387,7 +3434,7 @@ const Coach = (() => {
     points = [];
     hideToast();
     try { localStorage.removeItem(PAIR_KEY); localStorage.removeItem(POINTS_KEY); localStorage.removeItem(AJAT_RUNS); } catch (e) {  }
-    keeping = keeping.then(() => Promise.all(FILE_NAMES.map((n) => { delete stored[n]; return dropFile(n); })));
+    keeping = keeping.then(async () => { for (const n of Object.keys(stored)) delete stored[n]; for (const n of await storedNames()) await dropFile(n); }).catch(() => {  });
     return keeping;
   }
   let noteTimer = 0;
@@ -3907,8 +3954,16 @@ const Coach = (() => {
     const prep = s.q('.prep');
     const preparing = s.picking || (!s.problem && !s.refused && !!s.url && !s.ready);
     prep.hidden = !preparing;
-    const prepText = preparing ? t('preparing') : '';
-    if (prep.textContent !== prepText) prep.textContent = prepText;
+    const prepText = $('.preptext', prep), want = preparing ? t('preparing') : '';
+    if (prepText.textContent !== want) prepText.textContent = want;
+    const ios = platform() !== 'android' && platform() !== 'desktop';
+    const tips = [$('.empty .picktip', s.el), $('.picktip', prep)];
+    const tipOn = [ios, ios && preparing && (s.picking || s.picked)];
+    tips.forEach((n, j) => {
+      n.hidden = !tipOn[j];
+      const text = tipOn[j] ? t('iosPickTip') : '';
+      if (n.textContent !== text) n.textContent = text;
+    });
     s.q('.over.top').hidden = !has;
     s.q('.over.bottom').hidden = !s.ready;
     const refusedBox = s.q('.refusedbox');
@@ -4208,8 +4263,7 @@ const Coach = (() => {
   let dismissedFor = null;
   const RELOAD_KEY = 'vcc-reloaded-for';
   function quiet() {
-    const names = wanted();
-    const allKept = sides.every((s, i) => !s.file || (names[i] && stored[names[i]] === s.file));
+    const allKept = sides.every((s) => !s.file || nameOf(s.file));
     const typing = document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
     return allKept && !syncing && !player.playing && !document.querySelector('dialog[open]') && !typing && !sides.some((s) => s.restore);
   }
